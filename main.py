@@ -141,15 +141,19 @@ class User(BaseModel):
 
 class Event(BaseModel):
     """Event/time entry information structure"""
+    model_config = {"extra": "ignore"}
+
     id: int = Field(description="Event ID")
     uid: Optional[str] = Field(description="Event unique identifier", default=None)
-    project_id: int = Field(description="Associated project ID")
-    user_id: int = Field(description="User who logged the time")
     day: str = Field(description="Date of the event (YYYY-MM-DD)")
-    from_time: Optional[str] = Field(description="Start time (HH:MM)", default=None)
-    to_time: Optional[str] = Field(description="End time (HH:MM)", default=None)
-    duration: Optional[int] = Field(description="Duration in minutes", default=None)
     note: Optional[str] = Field(description="Event description/note", default=None)
+    from_time: Optional[str] = Field(description="Start time (HH:MM)", default=None, alias="from")
+    to_time: Optional[str] = Field(description="End time (HH:MM)", default=None, alias="to")
+    # API returns nested objects, not IDs directly
+    project: Optional[Dict[str, Any]] = Field(description="Associated project object", default=None)
+    user: Optional[Dict[str, Any]] = Field(description="User who logged the time", default=None)
+    # API returns duration as dict with hours/minutes/total_minutes
+    duration: Optional[Dict[str, Any]] = Field(description="Duration object with hours, minutes, total_minutes", default=None)
     created_at: Optional[Union[str, int]] = Field(description="Event creation timestamp", default=None)
     updated_at: Optional[Union[str, int]] = Field(description="Event last update timestamp", default=None)
 
