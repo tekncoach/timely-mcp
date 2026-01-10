@@ -29,50 +29,19 @@ BASE_URL = "https://api.timelyapp.com/1.1"
 ACCESS_TOKEN = ""
 
 
-def get_connection_credentials() -> dict[str, Any]:
-    """Get credentials from Nango"""
-    id = os.environ.get("NANGO_CONNECTION_ID")
-    integration_id = os.environ.get("NANGO_INTEGRATION_ID")
-    base_url = os.environ.get("NANGO_BASE_URL")
-    secret_key = os.environ.get("NANGO_SECRET_KEY")
-    
-    if not all([id, integration_id, base_url, secret_key]):
-        raise ApiError("Missing Nango configuration. Please set NANGO_CONNECTION_ID, NANGO_INTEGRATION_ID, NANGO_BASE_URL, and NANGO_SECRET_KEY environment variables.")
-    
-    url = f"{base_url}/connection/{id}"
-    params = {
-        "provider_config_key": integration_id,
-        "refresh_token": "true",
-    }
-    headers = {"Authorization": f"Bearer {secret_key}"}
-    
-    try:
-        response = requests.get(url, headers=headers, params=params, timeout=30)
-        response.raise_for_status()  # Raise exception for bad status codes
-        return response.json()
-    except requests.RequestException as e:
-        raise ApiError(f"Failed to get credentials from Nango: {str(e)}")
-
-
 def get_access_token() -> str:
-    """Get access token from Nango"""
+    """Get access token from environment variable"""
     global ACCESS_TOKEN
-    
+
     # Return cached token if available
     if ACCESS_TOKEN:
         return ACCESS_TOKEN
-    
-    # Get from Nango
-    try:
-        credentials = get_connection_credentials()
-        ACCESS_TOKEN = credentials.get("credentials", {}).get("access_token")
-        if not ACCESS_TOKEN:
-            raise ApiError("No access token found in Nango credentials")
-        return ACCESS_TOKEN
-    except ApiError:
-        raise
-    except Exception as e:
-        raise ApiError(f"Error retrieving access token: {str(e)}")
+
+    # Get from environment
+    ACCESS_TOKEN = os.environ.get("TIMELY_ACCESS_TOKEN")
+    if not ACCESS_TOKEN:
+        raise ApiError("Missing TIMELY_ACCESS_TOKEN environment variable. Get your token from Timely OAuth.")
+    return ACCESS_TOKEN
 
 
 class ApiError(Exception):
